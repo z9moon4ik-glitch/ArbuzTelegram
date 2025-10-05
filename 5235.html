@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Чат с красивым дизайном и снежинками</title>
+<style>
+  :root {
+    --primary-color-light: #00bcd4;
+    --primary-color-dark: #bb86fc;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background: #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+    position: relative;
+    transition: background 0.3s;
+  }
+
+  body.dark {
+    background: #2c2c2c;
+  }
+
+  /* Снежинки */
+  .snowflake {
+    position: absolute;
+    top: -10px;
+    font-size: 10px;
+    color: #fff;
+    user-select: none;
+    pointer-events: none;
+    opacity: 0.8;
+    animation: fall 10s linear forwards;
+  }
+
+  @keyframes fall {
+    0% {
+      transform: translateX(0) translateY(0);
+      opacity: 0.8;
+    }
+    100% {
+      transform: translateX(200px) translateY(110vh);
+      opacity: 0;
+    }
+  }
+
+  /* Основной контейнер */
+  .card {
+    background: #fff;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    max-width: 400px;
+    width: 100%;
+    z-index: 10;
+    position: relative;
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+
+  body.dark .card {
+    background: #333;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  }
+
+  h2 {
+    text-align: center;
+    margin-bottom: 15px;
+    font-weight: 600;
+  }
+
+  /* Выбор темы */
+  #themeButtons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .btn-theme {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    transition: background 0.2s, transform 0.2s;
+  }
+
+  .btn-theme.active {
+    background-color: var(--primary-color-light);
+    color: #fff;
+  }
+
+  body.dark .btn-theme.active {
+    background-color: var(--primary-color-dark);
+  }
+
+  .btn-theme:hover {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+
+  /* Входные поля */
+  input[type="text"],
+  input[type="password"] {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+  }
+
+  body.dark input[type="text"],
+  body.dark input[type="password"] {
+    background-color: #555;
+    border-color: #777;
+    color: #fff;
+  }
+
+  input[type="text"]:focus,
+  input[type="password"]:focus {
+    border-color: var(--primary-color-light);
+    outline: none;
+  }
+
+  /* Кнопка входа/регистрации */
+  #authBtn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background-color: #00bcd4;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  #authBtn:hover {
+    background-color: #009faf;
+  }
+
+  /* Сообщение */
+  #authMessage {
+    margin-top: 10px;
+    text-align: center;
+    color: red;
+    font-size: 14px;
+  }
+
+  /* Чат */
+  .chat {
+    display: none;
+    flex-direction: column;
+    height: 80vh;
+    max-width: 600px;
+    width: 100%;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    background: #fff;
+    transition: background 0.3s, box-shadow 0.3s;
+    position: relative;
+    z-index: 10;
+  }
+
+  body.dark .chat {
+    background: #222;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.7);
+  }
+
+  .chat-header {
+    padding: 20px;
+    background-color: var(--primary-color-light);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  body.dark .chat-header {
+    background-color: var(--primary-color-dark);
+  }
+
+  .messages {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+  }
+
+  .message {
+    background: #e0e0e0;
+    padding: 10px 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    max-width: 80%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  body.dark .message {
+    background: #444;
+    color: #fff;
+  }
+
+  /* Ввод сообщений */
+  .msg-input-area {
+    display: flex;
+    padding: 15px;
+    background: #f5f5f5;
+  }
+
+  body.dark .msg-input-area {
+    background: #333;
+  }
+
+  #msgInput {
+    flex: 1;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+  }
+
+  body.dark #msgInput {
+    background-color: #555;
+    border-color: #777;
+    color: #fff;
+  }
+
+  #sendMsgBtn {
+    margin-left: 10px;
+    padding: 12px 20px;
+    background-color: var(--primary-color-light);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.2s;
+  }
+
+  body.dark #sendMsgBtn {
+    background-color: var(--primary-color-dark);
+  }
+
+  #sendMsgBtn:hover {
+    opacity: 0.8;
+  }
+
+  /* Адаптация */
+  @media(max-width: 500px) {
+    .chat {
+      height: 70vh;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Снежинки создадим динамически -->
+<script>
+  // Функция для создания снежинки
+  function createSnowflake() {
+    const snowflake = document.createElement('div');
+    snowflake.className = 'snowflake';
+    snowflake.textContent = '❄'; // или можно использовать SVG или изображение
+    snowflake.style.left = Math.random() * window.innerWidth + 'px';
+    snowflake.style.fontSize = (Math.random() * 8 + 8) + 'px'; // размеры снежинок
+    snowflake.style.animationDuration = (10 + Math.random() * 10) + 's';
+    document.body.appendChild(snowflake);
+    // Удаляем снежинку после анимации
+    setTimeout(() => {
+      snowflake.remove();
+    }, 20000); // время больше чем анимация
+  }
+
+  // Постоянно создаем снежинки
+  setInterval(createSnowflake, 300);
+</script>
+
+<!-- Блок выбора темы и входа/регистрации -->
+<div class="card" id="authContainer">
+  <h2>Выберите тему</h2>
+  <div id="themeButtons">
+    <button class="btn-theme active" id="lightThemeBtn" onclick="setTheme('light')">Светлая тема</button>
+    <button class="btn-theme" id="darkThemeBtn" onclick="setTheme('dark')">Тёмная тема</button>
+  </div>
+  <h2>Вход / Регистрация</h2>
+  <input type="text" id="username" placeholder="Имя пользователя" />
+  <input type="password" id="password" placeholder="Пароль" />
+  <button id="authBtn" onclick="login()">Войти / Регистрация</button>
+  <div id="authMessage"></div>
+</div>
+
+<!-- Чат -->
+<div class="chat" id="chat">
+  <div class="chat-header" id="chatHeader">Добро пожаловать!</div>
+  <div class="messages" id="messages"></div>
+  <div class="msg-input-area">
+    <input type="text" id="msgInput" placeholder="Пишите сообщение..." />
+    <button id="sendMsgBtn" onclick="sendMessage()">Отправить</button>
+  </div>
+</div>
+
+<script>
+  let currentUser = null;
+
+  // Функция установки темы
+  function setTheme(theme) {
+    if (theme === 'dark') {
+      document.body.classList.add('dark');
+      document.querySelector('#darkThemeBtn').classList.add('active');
+      document.querySelector('#lightThemeBtn').classList.remove('active');
+    } else {
+      document.body.classList.remove('dark');
+      document.querySelector('#lightThemeBtn').classList.add('active');
+      document.querySelector('#darkThemeBtn').classList.remove('active');
+    }
+  }
+
+  // Вход или регистрация
+  function login() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value.trim();
+
+    if (!username || !password) {
+      document.getElementById('authMessage').textContent = 'Введите имя и пароль!';
+      return;
+    }
+
+    currentUser = username;
+    showChat(username);
+  }
+
+  function showChat(username) {
+    document.getElementById('authContainer').style.display = 'none';
+    document.getElementById('chat').style.display = 'flex';
+    document.getElementById('chatHeader').textContent = `Здравствуйте, ${username}!`;
+  }
+
+  function sendMessage() {
+    const msgInput = document.getElementById('msgInput');
+    const text = msgInput.value.trim();
+    if (text) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'message';
+      msgDiv.textContent = text;
+      document.getElementById('messages').appendChild(msgDiv);
+      msgInput.value = '';
+      document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
+    }
+  }
+
+  setTheme('light');
+</script>
+
+</body>
+</html>
